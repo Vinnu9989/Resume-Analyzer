@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - ResumeIQ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div id="nav"></div>
+  <div class="container" style="max-width:420px">
+    <h4 class="mb-3">Welcome to ResumeIQ</h4>
+    <ul class="nav nav-pills mb-3">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#loginTab">Login</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#registerTab">Register</button></li>
+    </ul>
+    <div id="msg"></div>
+    <div class="tab-content card card-body shadow-sm">
+      <div class="tab-pane fade show active" id="loginTab">
+        <form onsubmit="doLogin(event)">
+          <input id="lEmail" type="email" class="form-control mb-3" placeholder="Email" required>
+          <input id="lPass" type="password" class="form-control mb-3" placeholder="Password" required>
+          <button class="btn btn-primary w-100">Login</button>
+        </form>
+      </div>
+      <div class="tab-pane fade" id="registerTab">
+        <form onsubmit="doRegister(event)">
+          <input id="rName" class="form-control mb-3" placeholder="Full name" required>
+          <input id="rEmail" type="email" class="form-control mb-3" placeholder="Email" required>
+          <input id="rPass" type="password" class="form-control mb-3" placeholder="Password (min 6 chars)" required>
+          <button class="btn btn-success w-100">Create account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    renderNavbar('login');
+
+    function afterAuth(data) { setUser(data); location.href = 'index.html'; }
+    function showError(e) {
+      document.getElementById('msg').innerHTML = `<div class="alert alert-danger">${esc(e.message)}</div>`;
+    }
+    async function doLogin(ev) {
+      ev.preventDefault();
+      try {
+        afterAuth(await api('/auth/login', { method: 'POST', body: JSON.stringify({
+          email: document.getElementById('lEmail').value,
+          password: document.getElementById('lPass').value }) }));
+      } catch (e) { showError(e); }
+    }
+    async function doRegister(ev) {
+      ev.preventDefault();
+      try {
+        afterAuth(await api('/auth/register', { method: 'POST', body: JSON.stringify({
+          name: document.getElementById('rName').value,
+          email: document.getElementById('rEmail').value,
+          password: document.getElementById('rPass').value }) }));
+      } catch (e) { showError(e); }
+    }
+  </script>
+</body>
+</html>
